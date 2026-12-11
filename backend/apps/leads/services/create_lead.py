@@ -16,6 +16,7 @@ def create_lead(data: dict[str, Any], now: datetime) -> Lead:
         phone=data["phone"],
         product=data["product"],
         product_label=data["product_label"],
+        city=data["city"],
         dimensions=data.get("dimensions", ""),
         comment=data.get("comment", ""),
         source_url=data.get("source_url", ""),

@@ -128,6 +128,7 @@ export interface components {
             name?: string[];
             phone?: string[];
             product?: string[];
+            city?: string[];
             dimensions?: string[];
             comment?: string[];
             consent?: string[];
@@ -137,6 +138,7 @@ export interface components {
             name: string;
             phone: string;
             product: string;
+            city: string;
             dimensions?: string;
             comment?: string;
             consent: boolean;

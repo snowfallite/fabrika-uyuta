@@ -9,14 +9,15 @@ import pytest
 from django.test import Client
 from django.utils import timezone
 
-from apps.content.models import Category
+from apps.content.models import Category, SiteSettings
 from apps.core.enums import SheetStatus
-from apps.leads.api.serializers import PHONE_INVALID, PRODUCT_REQUIRED
+from apps.leads.api.serializers import CITY_REQUIRED, PHONE_INVALID, PRODUCT_REQUIRED
 from apps.leads.models import Lead
 from apps.leads.tests.factories import make_categories
 
 pytestmark = pytest.mark.django_db
 URL = "/api/v1/leads/"
+CITIES = "Вологда\nЧереповец"
 MaxQueries = Callable[[int], AbstractContextManager[Any]]
 
 
@@ -26,11 +27,18 @@ def categories() -> None:
     make_categories()
 
 
+@pytest.fixture(autouse=True)
+def cities() -> None:
+    """Since v22 the city list comes from the admin, so the settings row has to exist."""
+    SiteSettings.objects.create(id=1, service_cities=CITIES)
+
+
 def valid_body(**overrides: Any) -> dict[str, Any]:
     body: dict[str, Any] = {
         "name": "Тестовый Клиент",
         "phone": "8 (999) 123-45-67",
         "product": "wardrobes",
+        "city": "Вологда",
         "dimensions": "2,4 x 0,6 м",
         "comment": "Светлый дуб",
         "consent": True,
@@ -61,6 +69,7 @@ def test_ac3_valid_lead_is_saved_and_returns_its_public_id(client: Client, setti
     assert (lead.name, lead.product) == ("Тестовый Клиент", "wardrobes")
     assert lead.product_label == "Шкафы"
     assert (lead.dimensions, lead.comment) == ("2,4 x 0,6 м", "Светлый дуб")
+    assert lead.city == "Вологда"
     assert lead.consent_version == settings.CONSENT_VERSION
     assert before <= lead.consent_at <= after
     assert lead.sheet_status == SheetStatus.PENDING
@@ -100,10 +109,49 @@ def test_ac4_a_hidden_category_still_takes_a_lead(client: Client, settings: Any)
     assert Lead.objects.get().product_label == "Шкафы"
 
 
-def test_create_lead_query_count(
+def test_ac2_the_city_is_a_snapshot_of_the_choice(client: Client, settings: Any) -> None:
+    assert post(client, settings, valid_body()).status_code == 201
+
+    SiteSettings.objects.filter(id=1).update(service_cities="Вельск")
+
+    assert Lead.objects.get().city == "Вологда"
+
+
+def test_ac3_a_blank_city_is_a_400(client: Client, settings: Any) -> None:
+    response = post(client, settings, valid_body(city=""))
+
+    assert response.status_code == 400
+    assert response.json() == {"city": [CITY_REQUIRED]}
+    assert not Lead.objects.exists()
+
+
+def test_ac3_a_blank_city_passes_while_the_admin_lists_none(client: Client, settings: Any) -> None:
+    """An empty list takes the field off the form, so the lead arrives without a city."""
+    SiteSettings.objects.filter(id=1).update(service_cities="")
+
+    assert post(client, settings, valid_body(city="")).status_code == 201
+    assert Lead.objects.get().city == ""
+
+
+def test_ac4_a_city_off_the_list_still_takes_a_lead(client: Client, settings: Any) -> None:
+    """The owner edits the list while a visitor fills the form (tech.md, section 7)."""
+    assert post(client, settings, valid_body(city="Архангельск")).status_code == 201
+    assert Lead.objects.get().city == "Архангельск"
+
+
+def test_ac4_a_city_longer_than_the_field_is_a_400(client: Client, settings: Any) -> None:
+    response = post(client, settings, valid_body(city="Вологда" * 20))
+
+    assert response.status_code == 400
+    assert response.json() == {"city": [CITY_REQUIRED]}
+    assert not Lead.objects.exists()
+
+
+def test_ac10_create_lead_query_count(
     client: Client, settings: Any, django_assert_max_num_queries: MaxQueries
 ) -> None:
-    # One insert and one category lookup for the label; the rest is throttle bookkeeping in the
-    # database cache (get, then set inside a savepoint with a cull check).
-    with django_assert_max_num_queries(8):
+    # One insert, one category lookup for the label and one for the city list (v22); the rest is
+    # throttle bookkeeping in the database cache (get, then set inside a savepoint with a cull
+    # check).
+    with django_assert_max_num_queries(9):
         assert post(client, settings, valid_body()).status_code == 201

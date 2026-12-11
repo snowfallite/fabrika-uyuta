@@ -1,4 +1,4 @@
-const FIELDS = ['name', 'phone', 'product', 'dimensions', 'comment', 'consent'] as const;
+const FIELDS = ['name', 'phone', 'product', 'city', 'dimensions', 'comment', 'consent'] as const;
 type LeadField = (typeof FIELDS)[number];
 
 export type LeadFormErrors = Partial<Record<LeadField | 'form', string>>;
