@@ -89,7 +89,9 @@ def build_message(lead: Lead, tz: ZoneInfo, url: str) -> LeadMessage:
         ("Комментарий", lead.comment),
         ("Источник", lead.source_url),
     )
-    lines = [f"{name}: {value}" for name, value in rows if value]
+    # A field of nothing but spaces is an empty field (24.2): the API trims the input, a lead
+    # built elsewhere may not be.
+    lines = [f"{name}: {value}" for name, value in rows if value.strip()]
     lines += ["", f"Карточка в админке: {url}"]
     return LeadMessage(subject=f"Фабрика Уюта: новая заявка, {label}", body="\n".join(lines))
 

@@ -91,6 +91,9 @@ class SiteSettings(models.Model):
     email = models.EmailField(blank=True)
     # addressLocality of the markup; data, not a constant: more cities are planned (tech.md, v16).
     city = models.CharField("Город", max_length=120, blank=True)
+    # Cities the shop works in, one per line, nominative (tech.md, v21): they feed the hero line,
+    # the contacts card and areaServed. Named for the job: `cities` would read as a typo of `city`.
+    service_cities = models.TextField("Города работы", blank=True)
     address = models.CharField("Адрес", max_length=300, blank=True)
     work_hours = models.CharField("Часы работы", max_length=120, blank=True)
     map_url = models.URLField("Ссылка на карту", blank=True)

@@ -36,6 +36,10 @@ export function furnitureStoreJsonLd(
 		...(settings.email && { email: settings.email }),
 		...(address && { address }),
 		...(settings.map_url && { hasMap: settings.map_url }),
+		// v21: the cities of work are the service area, in the order of the admin field.
+		...(settings.service_cities.length > 0 && {
+			areaServed: settings.service_cities.map((name) => ({ '@type': 'City', name }))
+		}),
 		...(sameAs.length > 0 && { sameAs }),
 		...(image && { image: absoluteUrl(origin, image.url) })
 	});

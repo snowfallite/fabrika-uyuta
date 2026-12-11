@@ -18,6 +18,7 @@ const settings: SiteSettings = {
 	work_hours: '',
 	map_url: '',
 	social_links: [],
+	service_cities: [],
 	product_options: []
 };
 const image = {
@@ -99,6 +100,26 @@ describe('furnitureStoreJsonLd', () => {
 	it('AC3: without VK and social links there is no sameAs', () => {
 		const data = JSON.parse(furnitureStoreJsonLd(ORIGIN, settings, null));
 		expect(data).not.toHaveProperty('sameAs');
+	});
+
+	it('AC5: areaServed lists the cities of work in the order of the admin', () => {
+		const data = JSON.parse(
+			furnitureStoreJsonLd(
+				ORIGIN,
+				{ ...settings, city: 'Вельск', service_cities: ['Вологда', 'Череповец'] },
+				null
+			)
+		);
+		expect(data.areaServed).toEqual([
+			{ '@type': 'City', name: 'Вологда' },
+			{ '@type': 'City', name: 'Череповец' }
+		]);
+		expect(data.address.addressLocality).toBe('Вельск');
+	});
+
+	it('AC5: without cities of work there is no areaServed', () => {
+		const data = JSON.parse(furnitureStoreJsonLd(ORIGIN, settings, null));
+		expect(data).not.toHaveProperty('areaServed');
 	});
 });
 

@@ -38,6 +38,8 @@ class SiteSettingsSerializer(serializers.Serializer):
     work_hours = serializers.CharField()
     map_url = serializers.CharField()
     social_links = SocialLinkSerializer(many=True)
+    # v21: cities of work, in the order of the admin field.
+    service_cities = serializers.ListField(child=serializers.CharField())
     product_options = ProductOptionSerializer(many=True)
 
 

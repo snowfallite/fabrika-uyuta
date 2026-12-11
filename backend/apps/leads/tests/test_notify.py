@@ -252,6 +252,22 @@ def test_build_message_keeps_the_subject_free_of_the_lead(name: str, comment: st
         assert "Комментарий" not in message.body
 
 
+def test_ac6_build_message_drops_a_field_of_spaces() -> None:
+    lead = Lead(
+        name="Иван Тестов",
+        phone="+79991234567",
+        product=ProductKind.OFFICE,
+        dimensions="\n",
+        comment="   ",
+        created_at=timezone.now(),
+    )
+
+    message = build_message(lead, ZoneInfo("Europe/Moscow"), "https://example.com/card/")
+
+    assert "Размеры" not in message.body
+    assert "Комментарий" not in message.body
+
+
 def test_ac10_production_without_smtp_keeps_the_lead_and_the_log_clean(
     settings: Any, caplog: pytest.LogCaptureFixture
 ) -> None:

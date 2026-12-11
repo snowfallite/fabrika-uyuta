@@ -12,7 +12,17 @@ test.describe('home: hero', () => {
 		expect(widths).toEqual([...widths].sort((a, b) => a - b));
 		await expect(hero).toHaveAttribute('width', String(widths.at(-1)));
 		await expect(hero).toHaveAttribute('height', /^\d+$/);
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Мебель на заказ в Вологде');
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+			'Мебель на заказ в Вологде и Череповце'
+		);
+	});
+
+	test('S2-21 AC2: the hero lists the cities of work from the admin', async ({ page }) => {
+		await page.goto('/');
+
+		const cities = page.locator('#hero p', { hasText: 'Города работы' });
+
+		await expect(cities).toContainText('Вологда, Череповец, Ярославль, Москва, Вельск');
 	});
 
 	test('AC3: the hero photo is the LCP element and is not lazy', async ({ page }) => {

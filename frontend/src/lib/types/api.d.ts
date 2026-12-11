@@ -164,6 +164,7 @@ export interface components {
             work_hours: string;
             map_url: string;
             social_links: components["schemas"]["SocialLink"][];
+            service_cities: string[];
             product_options: components["schemas"]["ProductOption"][];
         };
         SocialLink: {
