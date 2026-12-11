@@ -378,6 +378,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SocialLink'
+        service_cities:
+          type: array
+          items:
+            type: string
         product_options:
           type: array
           items:
@@ -392,6 +396,7 @@ components:
       - phone
       - phone_display
       - product_options
+      - service_cities
       - social_links
       - vk_url
       - work_hours

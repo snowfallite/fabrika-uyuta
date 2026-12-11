@@ -25,8 +25,22 @@ def get_site_settings() -> dict[str, Any]:
         "work_hours": row.work_hours,
         "map_url": row.map_url,
         "social_links": [{"label": link.label, "url": link.url} for link in links],
+        "service_cities": parse_cities(row.service_cities),
         "product_options": product_options(),
     }
+
+
+def parse_cities(raw: str) -> list[str]:
+    """Cities of the admin field: order kept, blanks and repeats dropped (tech.md, 7, v21).
+
+    A newline is the only separator: a name like "Вельск, Архангельская область" holds a comma.
+    """
+    unique: dict[str, None] = {}
+    for line in raw.splitlines():
+        city = line.strip()
+        if city:
+            unique.setdefault(city, None)
+    return list(unique)
 
 
 def product_options() -> list[dict[str, str]]:

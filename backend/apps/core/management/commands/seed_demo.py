@@ -70,6 +70,7 @@ CONTACTS = {
     "vk_url": "https://vk.com/",
     "email": "info@example.ru",
     "city": "Вологда",
+    "service_cities": "Вологда\nЧереповец\nЯрославль\nМосква\nВельск",
     "address": "ул. Мира, 1",
     "work_hours": "Пн–Пт, 9:00–18:00",
     "map_url": "https://yandex.ru/maps/?text=%D0%92%D0%BE%D0%BB%D0%BE%D0%B3%D0%B4%D0%B0",

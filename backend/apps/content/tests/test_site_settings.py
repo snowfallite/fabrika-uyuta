@@ -14,6 +14,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from apps.content.models import Category, SiteSettings
+from apps.content.selectors import parse_cities
 from apps.core.enums import CATEGORY_SEED
 from apps.core.phone import format_phone_display
 
@@ -77,6 +78,7 @@ def test_site_settings_api_returns_contacts_and_links(
             {"label": "Первый", "url": "https://example.com/1"},
             {"label": "Второй", "url": "https://example.com/2"},
         ],
+        "service_cities": [],
         "product_options": [{"value": slug, "label": title} for slug, title in CATEGORY_SEED],
     }
 
@@ -159,6 +161,7 @@ def form_data(**overrides: str) -> dict[str, str]:
         "vk_url": "",
         "email": "",
         "city": "",
+        "service_cities": "",
         "address": "",
         "work_hours": "",
         "map_url": "",
@@ -260,3 +263,54 @@ def test_ac8_the_chat_stays_out_of_the_api(client: Client, settings: Any) -> Non
     SiteSettings.objects.filter(id=1).update(max_chat_id=-12307927)
 
     assert "max_chat_id" not in api(client, settings)
+
+
+# S2-21: the cities of work are data, so one admin field feeds the site and the markup.
+CITIES_FIELD = "Вологда\nЧереповец\nЯрославль"
+
+
+@given(
+    st.lists(st.text(alphabet=st.characters(exclude_characters="\r\n"), max_size=12), max_size=8)
+)
+def test_parse_cities_keeps_the_order_and_drops_blanks_and_repeats(lines: list[str]) -> None:
+    cities = parse_cities("\n".join(lines))
+
+    assert cities == [city for city in cities if city.strip() == city and city]
+    assert len(cities) == len(set(cities))
+    assert parse_cities("\n".join(cities)) == cities
+
+
+def test_ac1_the_cities_ride_in_the_contacts_response(client: Client, settings: Any) -> None:
+    SiteSettings.objects.filter(id=1).update(
+        service_cities="  Вологда \n\nЧереповец\nВологда\n   \nМосква"
+    )
+
+    assert api(client, settings)["service_cities"] == ["Вологда", "Череповец", "Москва"]
+
+
+def test_ac6_the_cities_cost_no_extra_query(
+    client: Client, settings: Any, django_assert_max_num_queries: MaxQueries
+) -> None:
+    SiteSettings.objects.filter(id=1).update(
+        service_cities=CITIES_FIELD, notify_emails="manager@example.ru", max_chat_id=-12307927
+    )
+
+    with django_assert_max_num_queries(3):
+        data = api(client, settings)
+
+    assert data["service_cities"] == ["Вологда", "Череповец", "Ярославль"]
+    assert "notify_emails" not in data
+    assert "max_chat_id" not in data
+
+
+def test_ac2_an_empty_field_gives_no_cities(client: Client, settings: Any) -> None:
+    assert api(client, settings)["service_cities"] == []
+
+
+def test_ac1_the_admin_stores_the_cities_normalized() -> None:
+    url = reverse("admin:content_sitesettings_change", args=[1])
+
+    response = owner().post(url, form_data(service_cities=" Вологда \nВологда\n\n Череповец "))
+
+    assert response.status_code == 302
+    assert SiteSettings.objects.get(id=1).service_cities == "Вологда\nЧереповец"

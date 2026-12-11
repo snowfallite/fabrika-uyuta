@@ -25,6 +25,7 @@ from apps.content.models import (
     SiteSettings,
     SocialLink,
 )
+from apps.content.selectors import parse_cities
 from apps.content.services.batch_upload import MAX_FILES, upload_gallery_batch
 from apps.content.services.images import clear_image, ingest_image, validate_image_file
 from apps.core.phone import normalize_phone
@@ -247,6 +248,12 @@ class SiteSettingsForm(forms.ModelForm):
     map_url = forms.URLField(
         label="Ссылка на карту", max_length=200, required=False, assume_scheme="https"
     )
+    service_cities = forms.CharField(
+        label="Города работы",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 4}),
+        help_text="Один город в строке, в именительном падеже. Пусто: города на сайте не видны.",
+    )
     notify_emails = forms.CharField(
         label="Куда присылать заявки",
         required=False,
@@ -267,6 +274,7 @@ class SiteSettingsForm(forms.ModelForm):
             "vk_url",
             "email",
             "city",
+            "service_cities",
             "address",
             "work_hours",
             "map_url",
@@ -279,6 +287,10 @@ class SiteSettingsForm(forms.ModelForm):
 
     def clean_max_phone(self) -> str:
         return clean_e164(self.cleaned_data["max_phone"])
+
+    def clean_service_cities(self) -> str:
+        """Store what the site shows: trimmed, deduplicated, one city per line (tech.md, v21)."""
+        return "\n".join(parse_cities(self.cleaned_data["service_cities"]))
 
     def clean_notify_emails(self) -> str:
         addresses = parse_recipients(self.cleaned_data["notify_emails"])
