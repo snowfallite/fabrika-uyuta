@@ -7,11 +7,13 @@ const OPTIONS: ProductOption[] = [
 	{ value: 'kitchens', label: 'Кухни под заказ' },
 	{ value: 'kids-rooms', label: 'Детские комнаты' }
 ];
+const CITIES = ['Вологда', 'Череповец'];
 
 function props(extra: Record<string, unknown> = {}) {
 	return {
 		idPrefix: 'test',
 		options: OPTIONS,
+		cities: CITIES,
 		phone: '+79990000001',
 		phoneDisplay: '+7 (999) 000-00-01',
 		...extra
@@ -24,7 +26,35 @@ function kindSelect(container: HTMLElement): HTMLSelectElement {
 	return select;
 }
 
+function citySelect(container: HTMLElement): HTMLSelectElement {
+	const select = container.querySelector<HTMLSelectElement>('select[name="city"]');
+	if (select === null) throw new Error('the city select is missing');
+	return select;
+}
+
 describe('LeadForm', () => {
+	it('AC1: the city list holds the admin cities in order, the other-city option last', async () => {
+		const screen = await render(LeadForm, props());
+
+		const entries = [...citySelect(screen.container).options].map((option) => [
+			option.value,
+			option.textContent
+		]);
+
+		expect(entries).toEqual([
+			['', 'Выберите'],
+			['Вологда', 'Вологда'],
+			['Череповец', 'Череповец'],
+			['Другой город', 'Другой город']
+		]);
+	});
+
+	it('AC1: an empty city list takes the field off the form', async () => {
+		const screen = await render(LeadForm, props({ cities: [] }));
+
+		expect(screen.container.querySelector('select[name="city"]')).toBeNull();
+	});
+
 	it('AC2: the kind list holds the categories the API sent, in their order', async () => {
 		const screen = await render(LeadForm, props());
 
