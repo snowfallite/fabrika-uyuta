@@ -96,6 +96,14 @@
 				<p class={value}>{settings.work_hours}</p>
 			</li>
 		{/if}
+		{#if settings.service_cities.length > 0}
+			<!-- v21: the wide card keeps the whole list on one row under the four contact cards. -->
+			<li class="{card} sm:col-span-2 lg:col-span-4">
+				<MapPin class="mb-4 size-6 text-primary" aria-hidden="true" />
+				<p class={label}>{CONTACTS.cities}</p>
+				<p class={value}>{settings.service_cities.join(', ')}</p>
+			</li>
+		{/if}
 	</ul>
 	{#if settings.social_links.length > 0}
 		<ul class="mt-6 flex flex-wrap gap-3">

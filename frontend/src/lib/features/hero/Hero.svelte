@@ -9,9 +9,11 @@
 
 	interface Props {
 		image: ImageAsset | null;
+		// v21: cities of work from the admin; an empty list drops the line.
+		cities: string[];
 	}
 
-	let { image }: Props = $props();
+	let { image, cities }: Props = $props();
 </script>
 
 <Section
@@ -44,6 +46,12 @@
 				{HERO.title}
 			</h1>
 			<p class="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">{HERO.subtitle}</p>
+			<!-- v21: cities from the admin, so a new one needs no deploy; an empty list drops the line. -->
+			{#if cities.length > 0}
+				<p class="mt-4 text-sm leading-relaxed text-muted-foreground">
+					{HERO.cities}: <span class="font-medium text-primary">{cities.join(', ')}</span>
+				</p>
+			{/if}
 			<div class="mt-8 flex flex-col gap-3 sm:flex-row">
 				<Button href="/lead" onclick={(event: MouseEvent) => openFromLink(event)}>
 					{HERO.cta}

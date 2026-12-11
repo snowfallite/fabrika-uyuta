@@ -2,9 +2,11 @@ import { typo } from '$lib/domain/typo';
 
 // Static home texts from the template (tech.md, appendix A).
 export const HERO = typo({
-	title: 'Мебель на заказ в Вологде',
+	title: 'Мебель на заказ в Вологде и Череповце',
 	subtitle:
 		'Кухни, шкафы, шкафы-купе, кухонные столы и офисная мебель, изготовленные под ваше пространство.',
+	// v21: label of the cities line; the cities themselves come from the admin.
+	cities: 'Города работы',
 	cta: 'Оставить заявку',
 	secondaryCta: 'Смотреть наши работы'
 });
@@ -83,6 +85,7 @@ export const CONTACTS = typo({
 	email: 'Email',
 	address: 'Адрес',
 	hours: 'Часы работы',
+	cities: 'Города работы',
 	map: 'Открыть на карте',
 	cta: 'Заказать мебель'
 });

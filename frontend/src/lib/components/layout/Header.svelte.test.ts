@@ -16,6 +16,7 @@ const empty: SiteSettings = {
 	work_hours: '',
 	map_url: '',
 	social_links: [],
+	service_cities: [],
 	product_options: []
 };
 const filled: SiteSettings = {

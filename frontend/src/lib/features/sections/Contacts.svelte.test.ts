@@ -15,6 +15,7 @@ const empty: SiteSettings = {
 	work_hours: '',
 	map_url: '',
 	social_links: [],
+	service_cities: [],
 	product_options: []
 };
 
@@ -29,6 +30,7 @@ describe('Contacts', () => {
 			'Email',
 			'Адрес',
 			'Часы работы',
+			'Города работы',
 			'Открыть на карте'
 		]) {
 			expect(text).not.toContain(label);
@@ -85,5 +87,13 @@ describe('Contacts', () => {
 		await expect.element(screen.getByText('MAX')).toBeVisible();
 		await expect.element(screen.getByText('+7 (999) 000-00-01')).toBeVisible();
 		expect(screen.container.querySelector('a[href*="79990000001"]')).toBeNull();
+	});
+
+	it('AC3: the cities card lists the cities of work from the admin', async () => {
+		const screen = await render(Contacts, {
+			settings: { ...empty, service_cities: ['Вологда', 'Череповец', 'Вельск'] }
+		});
+		await expect.element(screen.getByText('Города работы')).toBeVisible();
+		await expect.element(screen.getByText('Вологда, Череповец, Вельск')).toBeVisible();
 	});
 });

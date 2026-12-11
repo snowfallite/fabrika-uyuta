@@ -37,7 +37,7 @@
 </svelte:head>
 
 <!-- Section order follows the template (tech.md, appendix A). -->
-<Hero image={data.home.slots.hero} />
+<Hero image={data.home.slots.hero} cities={data.settings.service_cities} />
 <About image={data.home.slots.about} />
 {#if data.home.categories.length > 0}
 	<CategoryGrid categories={data.home.categories} />
