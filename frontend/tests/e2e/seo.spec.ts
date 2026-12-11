@@ -154,7 +154,14 @@ test.describe('seo', () => {
 				addressLocality: 'Вологда',
 				streetAddress: 'ул. Мира, 1'
 			},
-			sameAs: ['https://vk.com/']
+			sameAs: ['https://vk.com/'],
+			areaServed: [
+				{ '@type': 'City', name: 'Вологда' },
+				{ '@type': 'City', name: 'Череповец' },
+				{ '@type': 'City', name: 'Ярославль' },
+				{ '@type': 'City', name: 'Москва' },
+				{ '@type': 'City', name: 'Вельск' }
+			]
 		});
 		expect(store?.image).toMatch(new RegExp(`^${origin}/media/content/`));
 	});
