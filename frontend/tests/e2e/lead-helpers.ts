@@ -23,10 +23,16 @@ export async function onlyRowNamed(request: APIRequestContext, name: string) {
 
 export const uniqueName = () => `Тест Клиент ${Date.now()}${Math.floor(Math.random() * 1000)}`;
 
-export async function fillLeadForm(scope: Page | Locator, name: string, product = 'kitchens') {
+export async function fillLeadForm(
+	scope: Page | Locator,
+	name: string,
+	product = 'kitchens',
+	city = 'Вологда'
+) {
 	await scope.getByLabel('ФИО').fill(name);
 	await scope.getByLabel('Телефон').fill('9991234567');
 	await scope.getByLabel('Что хотите заказать').selectOption(product);
+	await scope.getByLabel('Город').selectOption(city);
 	await scope.getByLabel('Примерные размеры').fill('Стена 3 м');
 	await scope.getByLabel('Комментарий').fill('=1+1');
 	await scope.getByRole('checkbox', { name: /согласие/ }).check();

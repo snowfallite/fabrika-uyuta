@@ -5,6 +5,7 @@ async function fillInvalid(page: Page) {
 	await form.getByLabel('ФИО').fill('1');
 	await form.getByLabel('Телефон').fill('12345');
 	await form.getByLabel('Что хотите заказать').selectOption('kitchens');
+	await form.getByLabel('Город').selectOption('Вологда');
 	await form.getByLabel('Комментарий').fill('Сохранится после ошибки');
 	await form.getByRole('checkbox', { name: /согласие/ }).check();
 	await form.getByRole('button', { name: 'Отправить заявку' }).click();
@@ -67,6 +68,7 @@ test.describe('lead errors with JavaScript', () => {
 		await form.getByLabel('ФИО').fill('Тест Двойной');
 		await form.getByLabel('Телефон').fill('9991234567');
 		await form.getByLabel('Что хотите заказать').selectOption('kitchens');
+		await form.getByLabel('Город').selectOption('Вологда');
 		await form.getByRole('checkbox', { name: /согласие/ }).check();
 
 		const button = form.getByRole('button', { name: 'Отправить заявку' });
