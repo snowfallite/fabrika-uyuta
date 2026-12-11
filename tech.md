@@ -1954,7 +1954,7 @@ tech.md v<N>; touched: <sections> | none
 | 7 | Process: 5 шагов | `process` | `sections` (`Process`) | `home.ts` | default |
 | 8 | Advantages: 4 карточки | `advantages` | `sections` (`Advantages`) | `home.ts` | muted |
 | 9 | LeadForm | `lead` | `lead-form` (`LeadSection`, `LeadForm`) | `POST /leads/`, `home.ts`, раздел 12 | default |
-| 10 | Contacts: 4 карточки, CTA | `contacts` | `sections` (`Contacts`) | `SiteSettings`, `home.ts` | muted |
+| 10 | Contacts: 4 карточки, широкая карточка городов (v21), CTA | `contacts` | `sections` (`Contacts`) | `SiteSettings`, `home.ts` | muted |
 | 11 | Footer | нет | `layout/Footer` | `NAV`, `SiteSettings`, юр. ссылки | `bg-primary` |
 
 Статичные тексты (`src/lib/content/home.ts`, `src/lib/content/pages.ts`). Кавычки «» не входят в текст.
