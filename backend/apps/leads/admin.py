@@ -19,13 +19,22 @@ class LeadAdmin(admin.ModelAdmin):
         "name",
         "phone",
         "product_title",
+        "city",
         "sheet_status",
         "sheet_attempts",
         "notify_status",
         "max_status",
     ]
     # v15: the kinds are categories, so the filter lists the titles leads were sent with.
-    list_filter = ["sheet_status", "notify_status", "max_status", "product_label", "created_at"]
+    # v22: the city is a snapshot too, so the filter lists what leads were sent with.
+    list_filter = [
+        "sheet_status",
+        "notify_status",
+        "max_status",
+        "product_label",
+        "city",
+        "created_at",
+    ]
     search_fields = ["name", "phone"]
     date_hierarchy = "created_at"
     actions = ["retry_sheet_sync", "retry_notify", "retry_max"]
