@@ -31,6 +31,7 @@ ROW: SheetRow = (
     "",
     "=1+1",
     "/",
+    "Вологда",
 )
 
 
@@ -45,7 +46,7 @@ def client() -> GoogleSheetsClient:
 @responses.activate
 def test_ac1_append_sends_one_raw_row() -> None:
     responses.post(
-        url("A:H", ":append"),
+        url("A:I", ":append"),
         match=[
             matchers.query_param_matcher(
                 {"valueInputOption": "RAW", "insertDataOption": "INSERT_ROWS"}
@@ -57,7 +58,7 @@ def test_ac1_append_sends_one_raw_row() -> None:
     client().append(ROW)
     body = json.loads(cast(bytes, responses.calls[0].request.body))
     assert len(body["values"]) == 1
-    assert len(body["values"][0]) == 8
+    assert len(body["values"][0]) == 9
     assert all(isinstance(cell, str) for cell in body["values"][0])
 
 
@@ -79,7 +80,7 @@ def test_ac1_append_sends_one_raw_row() -> None:
 )
 @responses.activate
 def test_ac2_http_errors_are_classified(status: int, error: type[Exception]) -> None:
-    responses.post(url("A:H", ":append"), status=status, json={"error": {"code": status}})
+    responses.post(url("A:I", ":append"), status=status, json={"error": {"code": status}})
     with pytest.raises(error) as exc_info:
         client().append(ROW)
     assert exc_info.value.status == status  # type: ignore[attr-defined]
@@ -125,7 +126,7 @@ def run_check() -> str:
 
 @responses.activate
 def test_ac4_sheets_check_passes_on_matching_headers(google_client: None) -> None:
-    responses.get(url("A1:H1"), json={"values": [list(HEADERS)]})
+    responses.get(url("A1:I1"), json={"values": [list(HEADERS)]})
     assert "match" in run_check()
 
 
@@ -142,7 +143,7 @@ def test_ac4_sheets_check_passes_on_matching_headers(google_client: None) -> Non
 def test_ac4_sheets_check_fails_with_a_clear_message(
     google_client: None, status: int, body: dict[str, Any], hint: str
 ) -> None:
-    responses.get(url("A1:H1"), status=status, json=body)
+    responses.get(url("A1:I1"), status=status, json=body)
     with pytest.raises(CommandError) as exc_info:
         run_check()
     assert hint in str(exc_info.value)

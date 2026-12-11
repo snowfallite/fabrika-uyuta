@@ -63,6 +63,8 @@ def _rows(lead: Lead, tz: tzinfo) -> Sequence[tuple[str, str]]:
         ("Дата", lead.created_at.astimezone(tz).strftime("%Y-%m-%d %H:%M")),
         ("ФИО", lead.name),
         ("Телефон", format_phone_display(lead.phone)),
+        # v22: the city follows the phone, as in the email (24.2): it is the geography of the call.
+        ("Город", lead.city),
         ("Размеры", lead.dimensions),
         ("Комментарий", lead.comment),
         ("Источник", lead.source_url),

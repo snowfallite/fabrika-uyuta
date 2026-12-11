@@ -84,6 +84,8 @@ def build_message(lead: Lead, tz: ZoneInfo, url: str) -> LeadMessage:
         ("Дата", lead.created_at.astimezone(tz).strftime("%Y-%m-%d %H:%M")),
         ("ФИО", lead.name),
         ("Телефон", format_phone_display(lead.phone)),
+        # v22: the city follows the phone, it is the geography of the call (tech.md, 24.2).
+        ("Город", lead.city),
         ("Что заказать", label),
         ("Размеры", lead.dimensions),
         ("Комментарий", lead.comment),

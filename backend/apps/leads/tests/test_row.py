@@ -25,6 +25,7 @@ def lead(**overrides: object) -> Lead:
         "dimensions": "",
         "comment": "",
         "source_url": "/",
+        "city": "Вологда",
         "created_at": datetime(2026, 9, 25, 21, 30, tzinfo=UTC),
     }
     return Lead(**(fields | overrides))
@@ -40,6 +41,7 @@ def test_headers_are_exact() -> None:
         "Размеры",
         "Комментарий",
         "Источник",
+        "Город",
     )
 
 
@@ -55,6 +57,7 @@ def test_build_row_formats_each_column() -> None:
         "",
         "",
         "/",
+        "Вологда",
     )
 
 
@@ -63,6 +66,7 @@ def test_build_row_formats_each_column() -> None:
     dimensions=st.text(max_size=300),
     comment=st.text(max_size=2000),
     source_url=st.text(max_size=500),
+    city=st.text(max_size=120),
     product=st.sampled_from(ProductKind.values),
     # A title as the admin stores it, or no snapshot at all on a lead from before v15.
     product_label=st.one_of(
@@ -78,6 +82,7 @@ def test_build_row_always_fits_the_contract(
     dimensions: str,
     comment: str,
     source_url: str,
+    city: str,
     product: str,
     product_label: str,
     phone: str,
@@ -89,6 +94,7 @@ def test_build_row_always_fits_the_contract(
             dimensions=dimensions,
             comment=comment,
             source_url=source_url,
+            city=city,
             product=product,
             product_label=product_label,
             phone=phone,
@@ -96,9 +102,10 @@ def test_build_row_always_fits_the_contract(
         ),
         MOSCOW,
     )
-    assert len(row) == 8
+    assert len(row) == 9
     validate_row(row)
     assert row[4] == (product_label or ProductKind(product).label)
+    assert row[8] == city
 
 
 @pytest.mark.parametrize(
@@ -142,8 +149,20 @@ def test_ac5_validate_row_rejects_an_empty_kind(value: str) -> None:
         validate_row(row)
 
 
-def test_validate_row_needs_eight_string_cells() -> None:
-    with pytest.raises(ContractViolation, match="expected 8"):
-        validate_row(("a",) * 7)
+def test_ac5_column_i_takes_the_city_snapshot() -> None:
+    assert build_row(lead(city="Череповец"), MOSCOW)[8] == "Череповец"
+
+
+def test_ac6_validate_row_takes_a_lead_without_a_city() -> None:
+    """A lead from before v22 carries no city, and an empty admin list takes the field off."""
+    row = build_row(lead(city=""), MOSCOW)
+
+    assert row[8] == ""
+    validate_row(row)
+
+
+def test_ac5_validate_row_needs_nine_string_cells() -> None:
+    with pytest.raises(ContractViolation, match="expected 9"):
+        validate_row(("a",) * 8)
     with pytest.raises(ContractViolation, match="string"):
-        validate_row((*build_row(lead(), MOSCOW)[:7], 5))
+        validate_row((*build_row(lead(), MOSCOW)[:8], 5))

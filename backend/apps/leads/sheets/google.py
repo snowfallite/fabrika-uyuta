@@ -45,13 +45,13 @@ class GoogleSheetsClient:
         # RAW keeps "=IMPORTXML(...)" from the form as plain text (formula injection, 13.1).
         self._request(
             "POST",
-            self._url("A:H", ":append"),
+            self._url("A:I", ":append"),
             params={"valueInputOption": "RAW", "insertDataOption": "INSERT_ROWS"},
             json={"values": [list(row)]},
         )
 
     def read_header(self) -> list[str]:
-        values = self._request("GET", self._url("A1:H1")).get("values", [])
+        values = self._request("GET", self._url("A1:I1")).get("values", [])
         return [str(cell) for cell in values[0]] if values else []
 
     def _url(self, a1: str, suffix: str = "") -> str:

@@ -9,6 +9,7 @@ import pytest
 from django.conf import settings as django_settings
 from django.test import Client
 
+from apps.content.models import SiteSettings
 from apps.leads.api.serializers import (
     CITY_REQUIRED,
     COMMENT_TOO_LONG,
@@ -21,7 +22,6 @@ from apps.leads.api.serializers import (
     PHONE_REQUIRED,
     PRODUCT_REQUIRED,
 )
-from apps.content.models import SiteSettings
 from apps.leads.models import Lead
 from apps.leads.tests.factories import make_categories
 from apps.leads.tests.test_create_lead_api import post, valid_body
