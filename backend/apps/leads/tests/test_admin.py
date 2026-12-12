@@ -56,6 +56,20 @@ def test_ac1_leads_group_reads_and_retries() -> None:
     assert lead.sheet_status == SheetStatus.PENDING
 
 
+def test_ac7_the_list_shows_the_city_and_filters_by_it() -> None:
+    """v22: the city is a snapshot, so the filter lists what leads were sent with."""
+    client = superuser()
+    make_lead(city="Череповец")
+    make_lead(city="Вологда")
+
+    changelist = client.get(reverse(CHANGELIST))
+    assert changelist.status_code == 200
+    assert "Череповец" in changelist.content.decode()
+
+    filtered = client.get(reverse(CHANGELIST), {"city": "Вологда"})
+    assert [lead.city for lead in filtered.context["cl"].queryset] == ["Вологда"]
+
+
 def test_ac1_content_group_does_not_see_leads() -> None:
     client = staff_in("Контент")
     assert client.get(reverse(CHANGELIST)).status_code == 403

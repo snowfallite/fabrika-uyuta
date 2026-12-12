@@ -58,6 +58,7 @@ def test_ac1_new_lead_reaches_every_recipient() -> None:
             "phone": "+79991234567",
             "product": ProductKind.KITCHENS,
             "product_label": "Кухни под заказ",
+            "city": "Вологда",
             "dimensions": "Стена 3,2 м, высота 2,6 м",
             "comment": "МДФ, белый",
             "source_url": "/catalog/kitchens",
@@ -153,6 +154,7 @@ def test_ac6_body_carries_the_lead_and_the_card_link() -> None:
     lead = queued(
         name="Тестовый Клиент",
         phone="+79991234567",
+        city="Вологда",
         dimensions="Стена 3,2 м, высота 2,6 м",
         comment="МДФ, белый, к марту",
         source_url="/catalog/kitchens?utm=vk",
@@ -164,6 +166,7 @@ def test_ac6_body_carries_the_lead_and_the_card_link() -> None:
     expected = (
         "ФИО: Тестовый Клиент",
         "Телефон: +7 (999) 123-45-67",
+        "Город: Вологда",
         "Что заказать: Кухни под заказ",
         "Размеры: Стена 3,2 м, высота 2,6 м",
         "Комментарий: МДФ, белый, к марту",
@@ -181,12 +184,12 @@ def test_ac6_body_carries_the_lead_and_the_card_link() -> None:
 
 
 def test_ac6_empty_fields_leave_no_lines() -> None:
-    lead = queued(dimensions="", comment="", source_url="")
+    lead = queued(city="", dimensions="", comment="", source_url="")
 
     notify_lead(lead.pk, timezone.now(), RNG)
 
     body = mail.outbox[0].body
-    for label in ("Размеры", "Комментарий", "Источник"):
+    for label in ("Город", "Размеры", "Комментарий", "Источник"):
         assert label not in body
     assert ": None" not in body
 
@@ -231,12 +234,15 @@ def test_parse_recipients_is_idempotent_and_clean(parts: list[str]) -> None:
     assert len(set(once)) == len(once)
 
 
-@given(name=st.text(max_size=40), comment=st.text(max_size=40))
-def test_build_message_keeps_the_subject_free_of_the_lead(name: str, comment: str) -> None:
+@given(name=st.text(max_size=40), comment=st.text(max_size=40), city=st.text(max_size=40))
+def test_build_message_keeps_the_subject_free_of_the_lead(
+    name: str, comment: str, city: str
+) -> None:
     lead = Lead(
         name=name,
         phone="+79991234567",
         product=ProductKind.OFFICE,
+        city=city,
         comment=comment,
         created_at=timezone.now(),
     )
@@ -250,6 +256,24 @@ def test_build_message_keeps_the_subject_free_of_the_lead(name: str, comment: st
         assert name in message.body
     if not comment.strip():
         assert "Комментарий" not in message.body
+    assert ("Город: " in message.body) is bool(city.strip())
+
+
+def test_ac5_the_email_names_the_city() -> None:
+    lead = queued(city="Череповец")
+
+    notify_lead(lead.pk, timezone.now(), RNG)
+
+    assert "Город: Череповец" in mail.outbox[0].body
+
+
+def test_ac6_a_lead_without_a_city_leaves_no_line() -> None:
+    """Leads from before v22 carry no city (tech.md, 24.2)."""
+    lead = queued(city="")
+
+    notify_lead(lead.pk, timezone.now(), RNG)
+
+    assert "Город" not in mail.outbox[0].body
 
 
 def test_ac6_build_message_drops_a_field_of_spaces() -> None:

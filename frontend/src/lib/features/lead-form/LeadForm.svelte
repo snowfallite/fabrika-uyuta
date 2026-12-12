@@ -14,7 +14,13 @@
 	import { LEAD_FIELDS, LEAD_MESSAGES } from '$lib/content/lead-form';
 	import type { LeadFormErrors } from '$lib/domain/lead-errors';
 	import type { ProductOption } from '$lib/types';
-	import { EMPTY_VALUES, firstInvalid, type LeadFailure, type LeadResult } from './lead-form';
+	import {
+		EMPTY_VALUES,
+		cityOptions,
+		firstInvalid,
+		type LeadFailure,
+		type LeadResult
+	} from './lead-form';
 	import LeadSuccess from './LeadSuccess.svelte';
 
 	interface Props {
@@ -22,6 +28,8 @@
 		idPrefix: string;
 		/** Kind list from the API: published categories by position (tech.md, 12.1). */
 		options: ProductOption[];
+		/** v22: cities of work from the admin; an empty list takes the city field off the form. */
+		cities: string[];
 		product?: string;
 		/** Company phone for the error alerts, E.164 and display form. */
 		phone: string;
@@ -30,7 +38,15 @@
 		result?: LeadResult | null;
 	}
 
-	let { idPrefix, options, product = '', phone, phoneDisplay, result = null }: Props = $props();
+	let {
+		idPrefix,
+		options,
+		cities,
+		product = '',
+		phone,
+		phoneDisplay,
+		result = null
+	}: Props = $props();
 
 	type Status = 'idle' | 'submitting' | 'success' | 'throttled' | 'unavailable';
 
@@ -52,6 +68,7 @@
 	// Without JS only the autofocus attribute can move focus to the first bad field.
 	const autofocusField = firstInvalid(initial?.errors ?? {});
 
+	const cityList = $derived(cityOptions(cities));
 	const sourceUrl = $derived((page.url.pathname + page.url.search).slice(0, 2000));
 	const id = (name: string) => `${idPrefix}-${name}`;
 
@@ -134,36 +151,57 @@
 					/>
 				{/snippet}
 			</Field>
-			<Field id={id('product')} label={LEAD_FIELDS.product.label} required error={errors.product}>
-				{#snippet children({ id, describedBy, invalid })}
-					<Select
-						{id}
-						name="product"
-						{options}
-						bind:value={values.product}
-						placeholder={LEAD_FIELDS.product.placeholder}
-						required
-						aria-invalid={invalid}
-						aria-describedby={describedBy}
-						autofocus={autofocusField === 'product'}
-					/>
-				{/snippet}
-			</Field>
-			<Field id={id('dimensions')} label={LEAD_FIELDS.dimensions.label} error={errors.dimensions}>
-				{#snippet children({ id, describedBy, invalid })}
-					<Input
-						{id}
-						name="dimensions"
-						bind:value={values.dimensions}
-						maxlength={300}
-						placeholder={LEAD_FIELDS.dimensions.placeholder}
-						aria-invalid={invalid}
-						aria-describedby={describedBy}
-						autofocus={autofocusField === 'dimensions'}
-					/>
-				{/snippet}
-			</Field>
+			<!-- Without a city list the kind takes the whole row instead of leaving a gap. -->
+			<div class={cityList.length === 0 ? '@xl/lead:col-span-2' : ''}>
+				<Field id={id('product')} label={LEAD_FIELDS.product.label} required error={errors.product}>
+					{#snippet children({ id, describedBy, invalid })}
+						<Select
+							{id}
+							name="product"
+							{options}
+							bind:value={values.product}
+							placeholder={LEAD_FIELDS.product.placeholder}
+							required
+							aria-invalid={invalid}
+							aria-describedby={describedBy}
+							autofocus={autofocusField === 'product'}
+						/>
+					{/snippet}
+				</Field>
+			</div>
+			{#if cityList.length > 0}
+				<Field id={id('city')} label={LEAD_FIELDS.city.label} required error={errors.city}>
+					{#snippet children({ id, describedBy, invalid })}
+						<Select
+							{id}
+							name="city"
+							options={cityList}
+							bind:value={values.city}
+							placeholder={LEAD_FIELDS.city.placeholder}
+							required
+							aria-invalid={invalid}
+							aria-describedby={describedBy}
+							autofocus={autofocusField === 'city'}
+						/>
+					{/snippet}
+				</Field>
+			{/if}
 		</div>
+
+		<Field id={id('dimensions')} label={LEAD_FIELDS.dimensions.label} error={errors.dimensions}>
+			{#snippet children({ id, describedBy, invalid })}
+				<Input
+					{id}
+					name="dimensions"
+					bind:value={values.dimensions}
+					maxlength={300}
+					placeholder={LEAD_FIELDS.dimensions.placeholder}
+					aria-invalid={invalid}
+					aria-describedby={describedBy}
+					autofocus={autofocusField === 'dimensions'}
+				/>
+			{/snippet}
+		</Field>
 
 		<Field id={id('comment')} label={LEAD_FIELDS.comment.label} error={errors.comment}>
 			{#snippet children({ id, describedBy, invalid })}

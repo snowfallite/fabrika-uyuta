@@ -52,6 +52,13 @@ def test_ac10_the_kind_is_a_string_and_the_schema_holds_no_enum(schema: dict[str
     assert [name for name in schemas if name.endswith("Enum")] == []
 
 
+def test_ac10_the_city_is_a_required_string(schema: dict[str, Any]) -> None:
+    """S2-22: the city is the label itself, so the schema carries a plain string."""
+    request = schema["components"]["schemas"]["LeadCreateRequest"]
+    assert request["properties"]["city"] == {"type": "string", "maxLength": 120}
+    assert "city" in request["required"]
+
+
 def test_ac7_site_settings_carry_the_kind_list(schema: dict[str, Any]) -> None:
     schemas = schema["components"]["schemas"]
     options = schemas["SiteSettings"]["properties"]["product_options"]

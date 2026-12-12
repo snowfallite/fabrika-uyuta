@@ -7,7 +7,7 @@ from django.core.validators import ProhibitNullCharactersValidator
 from rest_framework import serializers
 from rest_framework.validators import ProhibitSurrogateCharactersValidator
 
-from apps.content.selectors import category_label
+from apps.content.selectors import category_label, service_cities
 from apps.core.phone import normalize_phone
 from apps.core.text import clean_name, clean_text
 
@@ -17,6 +17,7 @@ NAME_TOO_LONG = "Не больше 120 символов"
 PHONE_REQUIRED = "Укажите телефон"
 PHONE_INVALID = "Проверьте номер телефона"
 PRODUCT_REQUIRED = "Выберите, что хотите заказать"
+CITY_REQUIRED = "Выберите город"
 DIMENSIONS_TOO_LONG = "Не больше 300 символов"
 COMMENT_TOO_LONG = "Не больше 2000 символов"
 CONSENT_REQUIRED = "Нужно согласие на обработку персональных данных"
@@ -64,6 +65,8 @@ class LeadCreateSerializer(serializers.Serializer):
     )
     # v15: the kind is a category slug, so the schema has no enum and the check hits the table.
     product = RawCharField(max_length=32, error_messages=_messages(PRODUCT_REQUIRED))
+    # v22: the city is the label itself, so the API stores what the form offered.
+    city = RawCharField(allow_blank=True, max_length=120, error_messages=_messages(CITY_REQUIRED))
     dimensions = RawCharField(
         required=False,
         allow_blank=True,
@@ -121,6 +124,19 @@ class LeadCreateSerializer(serializers.Serializer):
         self._product_label = label
         return value
 
+    def validate_city(self, value: str) -> str:
+        """Require a city while the admin lists any (tech.md, section 7, v22).
+
+        Membership in the list is not checked on purpose. The value is the label itself, so
+        there is nothing to resolve it against, and the owner edits the list while a visitor
+        fills the form: the lead matters more than the list being current. An empty list takes
+        the field off the form, and then a blank city is the honest answer.
+        """
+        city = clean_text(value)
+        if not city and service_cities():
+            raise serializers.ValidationError(CITY_REQUIRED)
+        return city
+
     def validate_source_url(self, value: str) -> str:
         """Path and query only, no host, at most 500 characters (tech.md, section 7)."""
         parts = urlsplit(clean_text(value))
@@ -145,6 +161,7 @@ class LeadCreateErrorSerializer(serializers.Serializer):
     name = _error_list()
     phone = _error_list()
     product = _error_list()
+    city = _error_list()
     dimensions = _error_list()
     comment = _error_list()
     consent = _error_list()

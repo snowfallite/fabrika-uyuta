@@ -55,6 +55,7 @@ def test_ac1_new_lead_reaches_the_chat() -> None:
             "phone": "+79991234567",
             "product": ProductKind.KITCHENS,
             "product_label": "Кухни под заказ",
+            "city": "Вологда",
             "dimensions": "Стена 3,2 м, высота 2,6 м",
             "comment": "МДФ, белый",
             "source_url": "/catalog/kitchens",
@@ -76,6 +77,7 @@ def test_ac1_new_lead_reaches_the_chat() -> None:
         f"<b>Дата:</b> {lead.created_at.astimezone(TZ):%Y-%m-%d %H:%M}\n"
         "<b>ФИО:</b> Тестовый Клиент\n"
         "<b>Телефон:</b> +7 (999) 123-45-67\n"
+        "<b>Город:</b> Вологда\n"
         "<b>Размеры:</b> Стена 3,2 м, высота 2,6 м\n"
         "<b>Комментарий:</b> МДФ, белый\n"
         "<b>Источник:</b> /catalog/kitchens"
@@ -183,14 +185,23 @@ def test_ac5_a_lead_that_predates_the_feature_stays_quiet() -> None:
     assert chat.messages() == []
 
 
+def test_ac5_the_chat_message_names_the_city() -> None:
+    lead = queued(city="Череповец")
+    chat = FakeMessengerClient()
+
+    send_lead(lead.pk, chat, timezone.now(), RNG)
+
+    assert "<b>Город:</b> Череповец" in str(chat.messages()[0]["text"])
+
+
 def test_ac6_empty_fields_leave_no_rows_and_no_admin_link() -> None:
-    lead = queued(dimensions="", comment="", source_url="")
+    lead = queued(city="", dimensions="", comment="", source_url="")
     chat = FakeMessengerClient()
 
     send_lead(lead.pk, chat, timezone.now(), RNG)
 
     text = str(chat.messages()[0]["text"])
-    for label in ("Размеры", "Комментарий", "Источник"):
+    for label in ("Город", "Размеры", "Комментарий", "Источник"):
         assert label not in text
     assert "<b>ФИО:</b> Тестовый Клиент" in text
     # The admin path is a secret and the chat is wider than the mailing list (tech.md, 25.3).
@@ -262,14 +273,15 @@ def test_validate_text_guards_the_max_limit() -> None:
         validate_text("   ")
 
 
-@given(name=FIELD, dimensions=FIELD, comment=FIELD, source=FIELD)
+@given(name=FIELD, city=FIELD, dimensions=FIELD, comment=FIELD, source=FIELD)
 def test_build_text_fits_the_limit_and_skips_empty_fields(
-    name: str, dimensions: str, comment: str, source: str
+    name: str, city: str, dimensions: str, comment: str, source: str
 ) -> None:
     lead = Lead(
         name=name,
         phone="+79991234567",
         product=ProductKind.OFFICE,
+        city=city,
         dimensions=dimensions,
         comment=comment,
         source_url=source,
@@ -282,5 +294,10 @@ def test_build_text_fits_the_limit_and_skips_empty_fields(
     assert len(text) <= MAX_LENGTH
     assert text.startswith("<b>Новая заявка: Офисная мебель</b>")
     assert ": None" not in text
-    for value, label in ((dimensions, "Размеры"), (comment, "Комментарий"), (source, "Источник")):
+    for value, label in (
+        (city, "Город"),
+        (dimensions, "Размеры"),
+        (comment, "Комментарий"),
+        (source, "Источник"),
+    ):
         assert (f"<b>{label}:</b> " in text) is bool(value)

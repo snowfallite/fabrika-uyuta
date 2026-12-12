@@ -5,6 +5,8 @@ export const LEAD_FIELDS = {
 	name: { label: 'ФИО', placeholder: 'Иванов Иван Иванович' },
 	phone: { label: 'Телефон' },
 	product: { label: 'Что хотите заказать', placeholder: 'Выберите' },
+	// v22: the cities come from the admin, the last option belongs to the form (tech.md, 12.1).
+	city: { label: 'Город', placeholder: 'Выберите', other: 'Другой город' },
 	dimensions: { label: 'Примерные размеры', placeholder: 'Стена 3,2 м, высота 2,6 м' },
 	comment: { label: 'Комментарий', placeholder: 'Материал, цвет, сроки, пожелания' },
 	consent: {

@@ -1,4 +1,4 @@
-"""Google Sheets row contract (tech.md, 8.1): the app owns columns A..H, people own the rest."""
+"""Google Sheets row contract (tech.md, 8.1): the app owns columns A..I, people own the rest."""
 
 import re
 import uuid
@@ -18,10 +18,11 @@ HEADERS: Final[tuple[str, ...]] = (
     "Размеры",
     "Комментарий",
     "Источник",
+    "Город",
 )
-SheetRow = tuple[str, str, str, str, str, str, str, str]
+SheetRow = tuple[str, str, str, str, str, str, str, str, str]
 
-COLUMNS: Final = "ABCDEFGH"
+COLUMNS: Final = "ABCDEFGHI"
 MAX_CELL: Final = 5000
 DATE_RE: Final = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$")
 E164_RE: Final = re.compile(r"^\+[1-9][0-9]{7,14}$")
@@ -41,6 +42,7 @@ def build_row(lead: Lead, tz: tzinfo) -> SheetRow:
         lead.dimensions,
         lead.comment,
         lead.source_url,
+        lead.city,
     )
 
 
@@ -62,6 +64,9 @@ def validate_row(row: Sequence[object]) -> None:
     # v15: category titles are data, so the rule is only that the kind has a name.
     if not product.strip():
         raise ContractViolation("column E: must not be empty")
+    # v22: column I is the city as the visitor picked it. Leads from before v22 carry none and
+    # an empty admin list takes the field off the form, so the string and length check above is
+    # the whole rule.
 
 
 def _is_uuid4(value: str) -> bool:

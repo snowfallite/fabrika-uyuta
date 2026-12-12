@@ -54,6 +54,7 @@
 				idPrefix="dialog"
 				product={leadDialog.product}
 				options={settings.product_options}
+				cities={settings.service_cities}
 				phone={settings.phone}
 				phoneDisplay={settings.phone_display}
 			/>

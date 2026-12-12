@@ -9,7 +9,9 @@ import pytest
 from django.conf import settings as django_settings
 from django.test import Client
 
+from apps.content.models import SiteSettings
 from apps.leads.api.serializers import (
+    CITY_REQUIRED,
     COMMENT_TOO_LONG,
     CONSENT_REQUIRED,
     DIMENSIONS_TOO_LONG,
@@ -26,6 +28,7 @@ from apps.leads.tests.test_create_lead_api import post, valid_body
 
 pytestmark = pytest.mark.django_db
 TEXTS_12_1 = {
+    CITY_REQUIRED,
     NAME_REQUIRED,
     NAME_TOO_SHORT,
     NAME_TOO_LONG,
@@ -128,11 +131,13 @@ def test_ac3_errors_use_only_texts_from_12_1(
 
 
 def test_ac3_several_errors_at_once_stay_in_12_1(client: Client, settings: Any) -> None:
-    body = {"name": "1", "phone": "abc", "product": "?", "consent": False}
+    # The city is only required while the admin lists one (tech.md, 12.1, v22).
+    SiteSettings.objects.create(id=1, service_cities="Вологда")
+    body = {"name": "1", "phone": "abc", "product": "?", "city": "", "consent": False}
     response = post(client, settings, body)
     assert response.status_code == 400
     errors = response.json()
-    assert set(errors) == {"name", "phone", "product", "consent"}
+    assert set(errors) == {"name", "phone", "product", "city", "consent"}
     assert {message for messages in errors.values() for message in messages} <= TEXTS_12_1
 
 

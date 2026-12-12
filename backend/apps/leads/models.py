@@ -14,6 +14,9 @@ class Lead(models.Model):
     product = models.CharField("Что заказать", max_length=32)
     # Title of that category when the lead arrived; empty on leads made before v15.
     product_label = models.CharField("Название вида", max_length=120, blank=True)
+    # v22: snapshot of the city picked in the form, "Другой город" when that option was picked.
+    # Empty on leads made before v22 and while the admin list of cities is empty.
+    city = models.CharField("Город", max_length=120, blank=True)
     dimensions = models.CharField("Размеры", max_length=300, blank=True)
     comment = models.TextField("Комментарий", blank=True)  # the API caps it at 2000
     source_url = models.CharField("Источник", max_length=500, blank=True)  # path + query, no host

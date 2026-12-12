@@ -43,6 +43,12 @@ def parse_cities(raw: str) -> list[str]:
     return list(unique)
 
 
+def service_cities() -> list[str]:
+    """Cities of work from the admin: the city list of the lead form (tech.md, 7, v22)."""
+    raw = SiteSettings.objects.filter(id=1).values_list("service_cities", flat=True).first()
+    return parse_cities(raw or "")
+
+
 def product_options() -> list[dict[str, str]]:
     """Kind list of the lead form: published categories by position (tech.md, 7, v15)."""
     rows = Category.objects.filter(is_published=True).values_list("slug", "title")

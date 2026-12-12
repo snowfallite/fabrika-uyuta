@@ -56,6 +56,7 @@ test.describe('/catalog/<slug>', () => {
 		const name = uniqueName();
 		await form.getByLabel('ФИО').fill(name);
 		await form.getByLabel('Телефон').fill('9991234567');
+		await form.getByLabel('Город').selectOption('Вологда');
 		await form.getByRole('checkbox', { name: /согласие/ }).check();
 		await form.getByRole('button', { name: 'Отправить заявку' }).click();
 		await expect(form.getByRole('status')).toHaveText(SUCCESS);

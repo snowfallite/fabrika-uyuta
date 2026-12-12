@@ -79,6 +79,9 @@ CONTACTS = {
     "max_chat_id": -1000000001,
 }
 
+# v22: the demo leads pick their city from the same list the form offers.
+DEMO_CITIES = str(CONTACTS["service_cities"]).splitlines()
+
 # Fixed ids keep the demo leads idempotent, the fake sheet included.
 LEADS = [
     (uuid.UUID("8f1d9c1e-0000-4000-8000-000000000001"), SheetStatus.PENDING),
@@ -166,6 +169,7 @@ class Command(BaseCommand):
                     "phone": f"+7999000000{number}",
                     "product": ProductKind.KITCHENS,
                     "product_label": ProductKind.KITCHENS.label,
+                    "city": DEMO_CITIES[number % len(DEMO_CITIES)],
                     "dimensions": "Стена 3,2 м, высота 2,6 м",
                     "comment": "Демо-заявка",
                     "source_url": "/",
