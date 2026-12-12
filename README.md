@@ -102,6 +102,28 @@ cd backend && uv run python manage.py createsuperuser
 make gate && make e2e
 ```
 
+### Lighthouse
+
+Требование: mobile не ниже 90 во всех четырёх категориях для `/` и одной `/catalog/<slug>` (`tech.md`, раздел 1 и задача S2-27). Цифры снимаются вручную, в CI прогона нет, зависимость в проект не добавляется.
+
+1. Поднять стек E2E и засеять демо-данные: `make e2e` либо `docker compose -f compose.e2e.yml up --build --wait` и `docker compose -f compose.e2e.yml exec -T backend python manage.py seed_demo`.
+2. Переключить фронт на production-окружение. В остальных окружениях `robots.txt` отдаёт `Disallow: /`, аудит `is-crawlable` падает, и SEO показывает 69 вместо 100, хотя страница тут ни при чём.
+
+```bash
+printf 'services:\n  frontend:\n    environment:\n      PUBLIC_APP_ENV: production\n' > /tmp/prod-env.yml
+docker compose -f compose.e2e.yml -f /tmp/prod-env.yml up -d --no-deps --wait frontend
+```
+
+3. Снять оценки. Между прогонами скачет TBT, поэтому берётся медиана трёх прогонов на каждой странице, а машина на время замера остаётся свободной.
+
+```bash
+pnpm dlx lighthouse http://localhost:8080/ --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless=new" --view
+```
+
+4. Вернуть окружение e2e, иначе прогоны Playwright увидят чужой `robots.txt`: `docker compose -f compose.e2e.yml up -d --no-deps --wait frontend`.
+
+Стек E2E не заменяет production: демо-фото весят около 10 КБ против 150–250 КБ у реальных снимков, а `PUBLIC_YANDEX_METRIKA_ID` в нём пуст (S2-20 AC7). Производственное число снимается на самом сайте, через PageSpeed Insights или Lighthouse в Chrome, по `https://<domain>/` и одной странице категории.
+
 ## Деплой на VPS
 
 Production поднимается одним файлом `compose.prod.yml`: Caddy, Postgres, Django, воркер и SvelteKit. Образы собираются на сервере из этого же репозитория, реестр образов и вторая машина не нужны.

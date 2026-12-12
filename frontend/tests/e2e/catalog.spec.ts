@@ -77,6 +77,17 @@ test.describe('/catalog/<slug>', () => {
 		await expect(others.getByRole('link', { name: 'Кухни под заказ' })).toHaveCount(0);
 	});
 
+	test('S2-27 AC1: every crumb link is at least 24 px tall', async ({ page }) => {
+		await page.goto('/catalog/kitchens');
+		const links = page.getByRole('navigation', { name: 'Хлебные крошки' }).getByRole('link');
+		await expect(links).toHaveCount(2);
+		const heights = await Promise.all(
+			(await links.all()).map(async (link) => (await link.boundingBox())?.height ?? 0)
+		);
+		// WCAG 2.5.8: a target under 24x24 fails axe target-size and Lighthouse a11y (tech.md, 11).
+		expect(Math.min(...heights)).toBeGreaterThanOrEqual(24);
+	});
+
 	test('axe finds no serious issues on a category page', async ({ page }) => {
 		await page.goto('/catalog/kitchens', { waitUntil: 'networkidle' });
 		await expectNoSeriousA11yViolations(page);
