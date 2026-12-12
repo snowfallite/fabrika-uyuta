@@ -1,7 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import type { ProductOption } from '$lib/types';
 import LeadForm from './LeadForm.svelte';
+
+// The real counter would fetch mc.yandex.ru, and unit tests take no network (tech.md, 17).
+const trackGoal = vi.hoisted(() => vi.fn());
+vi.mock('$lib/components/layout/metrika', () => ({
+	trackGoal,
+	startMetrika: vi.fn(() => () => undefined)
+}));
 
 const OPTIONS: ProductOption[] = [
 	{ value: 'kitchens', label: 'Кухни под заказ' },
@@ -88,5 +95,13 @@ describe('LeadForm', () => {
 		const select = kindSelect(screen.container);
 		expect([...select.options].map((option) => option.value)).toEqual(['']);
 		expect(select.value).toBe('');
+	});
+
+	// The no-JS path: the action answers, the page reloads and the server renders the panel.
+	it('AC2: a success rendered by the server reports one lead goal', async () => {
+		await render(LeadForm, props({ result: { success: true } }));
+
+		expect(trackGoal).toHaveBeenCalledTimes(1);
+		expect(trackGoal).toHaveBeenCalledWith('lead_submit');
 	});
 });
