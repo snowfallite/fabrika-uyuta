@@ -58,4 +58,23 @@ describe('CategoryCard', () => {
 			.element(screen.getByRole('link', { name: 'Оставить заявку' }))
 			.toHaveAttribute('href', '/lead?product=wardrobes');
 	});
+
+	it('S2-23 AC3: shows the price under the title without a hover', async () => {
+		const screen = await render(CategoryCard, {
+			category: { ...base, price_from: 30000, price_unit: '' }
+		});
+		const price = screen.getByText(/^от\s30\s000\s₽$/);
+		await expect.element(price).toBeVisible();
+		const title = screen.getByRole('heading', { name: 'Шкафы' }).element();
+		// The price follows the title in the reading order.
+		expect(title.compareDocumentPosition(price.element())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+	});
+
+	it('S2-23 AC5: no price gives no line, and a unit alone gives none either', async () => {
+		const screen = await render(CategoryCard, {
+			category: { ...base, price_from: null, price_unit: 'за изделие' }
+		});
+		expect(screen.container.textContent).not.toContain('₽');
+		expect(screen.container.textContent).not.toContain('за изделие');
+	});
 });

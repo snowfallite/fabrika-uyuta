@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from './axe';
 
+// seed_demo: kitchens costs from 25 000 rubles per running metre, "other" has no price.
+const KITCHEN_PRICE = /^от\s25\s000\s₽ за\sпогонный метр$/;
+
 const ORDER = [
 	'Кухни под заказ',
 	'Кухонные столы',
@@ -78,6 +81,29 @@ test.describe('home: categories', () => {
 		await expect(description).toBeHidden();
 		await card.hover();
 		await expect(description).toBeVisible();
+	});
+
+	test('S2-23 AC3: the card shows its price under the title, no hover needed', async ({ page }) => {
+		await page.goto('/', { waitUntil: 'networkidle' });
+		await page.mouse.move(0, 0);
+		const card = page.locator('#catalog article').filter({ hasText: 'Кухни под заказ' });
+		await card.scrollIntoViewIfNeeded();
+
+		const price = card.getByText(KITCHEN_PRICE);
+		await expect(price).toBeVisible();
+		// toBeVisible passes an element at opacity 0, the way the description waits for hover.
+		await expect(price).toHaveCSS('opacity', '1');
+		const title = await card.getByRole('heading', { level: 3 }).boundingBox();
+		const line = await price.boundingBox();
+		expect(title && line).toBeTruthy();
+		expect(title!.y + title!.height).toBeLessThanOrEqual(line!.y + 1);
+	});
+
+	test('S2-23 AC5: a category without a price has no price line', async ({ page }) => {
+		await page.goto('/');
+		const card = page.locator('#catalog article').filter({ hasText: 'Другое' });
+		await expect(card.getByRole('heading', { level: 3 })).toHaveText('Другое');
+		await expect(card.getByText('₽')).toHaveCount(0);
 	});
 
 	test('axe finds no serious issues in the catalog section', async ({ page }) => {

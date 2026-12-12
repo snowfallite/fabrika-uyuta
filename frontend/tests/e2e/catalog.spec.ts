@@ -10,6 +10,9 @@ const KITCHEN_WORKS = [
 	'Кухня в стиле лофт'
 ];
 
+// seed_demo: kitchens costs from 25 000 rubles per running metre, "other" has no price.
+const KITCHEN_PRICE = /^от\s25\s000\s₽ за\sпогонный метр$/;
+
 test.describe('/catalog/<slug>', () => {
 	test('AC1: a published category shows title, description and its works in order', async ({
 		page
@@ -19,6 +22,23 @@ test.describe('/catalog/<slug>', () => {
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Кухни под заказ');
 		await expect(page.getByTestId('description').locator('p')).toHaveCount(2);
 		await expect(page.locator('#category-works li span.font-display')).toHaveText(KITCHEN_WORKS);
+	});
+
+	test('S2-23 AC4: the price stands under the H1', async ({ page }) => {
+		await page.goto('/catalog/kitchens');
+		const heading = page.getByRole('heading', { level: 1, name: 'Кухни под заказ' });
+		const price = page.getByText(KITCHEN_PRICE);
+		await expect(price).toBeVisible();
+		const h1 = await heading.boundingBox();
+		const line = await price.boundingBox();
+		expect(h1 && line).toBeTruthy();
+		expect(h1!.y + h1!.height).toBeLessThanOrEqual(line!.y + 1);
+	});
+
+	test('S2-23 AC5: a category without a price shows no price line', async ({ page }) => {
+		await page.goto('/catalog/other');
+		await expect(page.getByRole('heading', { level: 1, name: 'Другое' })).toBeVisible();
+		await expect(page.locator('main').getByText('₽')).toHaveCount(0);
 	});
 
 	test('AC2: an unknown slug is a 404 page', async ({ page }) => {
