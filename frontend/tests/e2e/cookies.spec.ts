@@ -35,6 +35,16 @@ test.describe('cookies page', () => {
 			page.getByRole('contentinfo').getByRole('link', { name: COOKIES_LINK })
 		).toHaveAttribute('href', '/cookies');
 	});
+
+	// S2-26: the counter also receives two named events, and the page has to say so.
+	test('AC5: the page names the events the counter receives', async ({ page }) => {
+		await page.goto('/cookies');
+
+		const main = page.locator('main');
+		await expect(main).toContainText('отправка формы заявки');
+		await expect(main).toContainText('нажатие на номер телефона');
+		await expect(main).toContainText('без содержимого заявки');
+	});
 });
 
 test.describe('cookie notice', () => {
