@@ -43,6 +43,14 @@ CATEGORY_TEXTS = {
     "office": "Столы, стеллажи и стойки для рабочих пространств.",
     "other": "Нестандартная мебель по вашему эскизу.",
 }
+# v25: demo from-prices; "other" keeps none, so E2E sees a card without the line (S2-23 AC5).
+CATEGORY_PRICES: dict[str, tuple[int, str]] = {
+    "kitchens": (25000, "за погонный метр"),
+    "kitchen-tables": (18000, ""),
+    "wardrobes": (30000, ""),
+    "sliding-wardrobes": (35000, ""),
+    "office": (15000, ""),
+}
 DEMO_DESCRIPTION = (
     "Демо-описание категории. Проектируем мебель под размеры помещения и согласуем материалы.\n\n"
     "Второй абзац демо-описания: замер, проект, производство и монтаж."
@@ -132,6 +140,8 @@ class Command(BaseCommand):
                 category.slug, ""
             )
             category.description = category.description or DEMO_DESCRIPTION
+            if category.price_from is None and category.slug in CATEGORY_PRICES:
+                category.price_from, category.price_unit = CATEGORY_PRICES[category.slug]
             if not category.image:
                 _attach(category, f"category-{category.slug}", (1200, 1500))
             category.save()
