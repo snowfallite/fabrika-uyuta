@@ -1,9 +1,11 @@
+from django.core.validators import MinValueValidator
 from django.db import models
 
 from apps.core.enums import SiteImageSlot
 
 ALT_HELP = "Что на фото: для незрячих и поисковиков"
 SLUG_HELP = "Адрес страницы: латиница, цифры и дефис. После сохранения не меняется."
+PRICE_UNIT_HELP = "Например: за погонный метр"
 
 
 class ImageFieldsMixin(models.Model):
@@ -27,6 +29,14 @@ class Category(ImageFieldsMixin):
     short_description = models.CharField("Кратко", max_length=300, blank=True)
     # Plain text, paragraphs split by a blank line.
     description = models.TextField("Описание", blank=True)
+    # v25: the "from" price of the direction; empty hides the line on the card and on the page.
+    price_from = models.PositiveIntegerField(
+        "Цена от, ₽", null=True, blank=True, validators=[MinValueValidator(1)]
+    )
+    # v25: unit of that price; empty means the price is per item.
+    price_unit = models.CharField(
+        "Единица цены", max_length=40, blank=True, help_text=PRICE_UNIT_HELP
+    )
     seo_title = models.CharField(max_length=70, blank=True)
     seo_description = models.CharField(max_length=160, blank=True)
     position = models.PositiveSmallIntegerField("Порядок", default=0)
