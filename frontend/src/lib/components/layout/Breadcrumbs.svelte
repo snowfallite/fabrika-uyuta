@@ -19,7 +19,11 @@
 					<ChevronRight class="size-3.5 shrink-0 opacity-70" aria-hidden="true" />
 				{/if}
 				{#if item.href}
-					<a href={item.href} class="transition-colors hover:text-primary">{item.label}</a>
+					<a
+						href={item.href}
+						class="inline-flex min-h-6 items-center transition-colors hover:text-primary"
+						>{item.label}</a
+					>
 				{:else}
 					<span aria-current="page" class="text-foreground">{item.label}</span>
 				{/if}
