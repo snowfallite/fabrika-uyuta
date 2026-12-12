@@ -35,7 +35,9 @@ const category = (slug: string, title: string): CategorySummary => ({
 	title,
 	short_description: '',
 	cover: null,
-	updated_at: '2026-11-20T10:00:00Z'
+	updated_at: '2026-11-20T10:00:00Z',
+	price_from: null,
+	price_unit: ''
 });
 
 describe('furnitureStoreJsonLd', () => {

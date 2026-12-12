@@ -8,7 +8,9 @@ const base: CategorySummary = {
 	title: 'Шкафы',
 	short_description: 'Распашные шкафы под ваши размеры.',
 	cover: null,
-	updated_at: '2026-11-20T10:00:00Z'
+	updated_at: '2026-11-20T10:00:00Z',
+	price_from: null,
+	price_unit: ''
 };
 
 describe('CategoryCard', () => {

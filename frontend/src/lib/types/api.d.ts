@@ -79,6 +79,8 @@ export interface components {
             cover: components["schemas"]["ImageAsset"] | null;
             /** Format: date-time */
             updated_at: string;
+            price_from: number | null;
+            price_unit: string;
             description: string;
             seo_title: string;
             seo_description: string;
@@ -91,6 +93,8 @@ export interface components {
             cover: components["schemas"]["ImageAsset"] | null;
             /** Format: date-time */
             updated_at: string;
+            price_from: number | null;
+            price_unit: string;
         };
         /** @description DRF default error body for 403, 404 and 429 (tech.md, section 7). */
         ErrorDetail: {

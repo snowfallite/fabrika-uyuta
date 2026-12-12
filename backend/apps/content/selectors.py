@@ -74,6 +74,8 @@ def _category_summary(category: Category) -> dict[str, Any]:
         "short_description": category.short_description,
         "cover": to_image_asset(category, category.title),
         "updated_at": category.updated_at,
+        "price_from": category.price_from,
+        "price_unit": category.price_unit,
     }
 
 

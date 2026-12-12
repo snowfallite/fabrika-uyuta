@@ -131,6 +131,11 @@ components:
         updated_at:
           type: string
           format: date-time
+        price_from:
+          type: integer
+          nullable: true
+        price_unit:
+          type: string
         description:
           type: string
         seo_title:
@@ -145,6 +150,8 @@ components:
       - cover
       - description
       - gallery
+      - price_from
+      - price_unit
       - seo_description
       - seo_title
       - short_description
@@ -167,8 +174,15 @@ components:
         updated_at:
           type: string
           format: date-time
+        price_from:
+          type: integer
+          nullable: true
+        price_unit:
+          type: string
       required:
       - cover
+      - price_from
+      - price_unit
       - short_description
       - slug
       - title

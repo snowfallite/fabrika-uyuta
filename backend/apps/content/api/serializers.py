@@ -50,6 +50,9 @@ class CategorySummarySerializer(serializers.Serializer):
     cover = ImageAssetSerializer(allow_null=True)
     # v16: the lastmod of the sitemap.
     updated_at = serializers.DateTimeField()
+    # v25: the from-price of the direction in rubles; null hides the line on the site.
+    price_from = serializers.IntegerField(allow_null=True)
+    price_unit = serializers.CharField()
 
 
 class GalleryItemSerializer(serializers.Serializer):
