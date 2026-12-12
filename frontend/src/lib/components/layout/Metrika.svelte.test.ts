@@ -127,6 +127,14 @@ describe('trackGoal', () => {
 		expect(calls.at(-1)).toEqual([COUNTER, 'reachGoal', 'lead_submit']);
 	});
 
+	// An ad blocker removes the queue the snippet left behind; the goal must not break the page.
+	it('AC1: a goal with the counter queue gone throws nothing', () => {
+		stop = metrika.startMetrika(COUNTER, load);
+		delete windowWithYm().ym;
+
+		expect(() => metrika.trackGoal('phone_click')).not.toThrow();
+	});
+
 	it('AC1: a goal after the counter stops goes nowhere', () => {
 		stop = metrika.startMetrika(COUNTER, load);
 		stop();
