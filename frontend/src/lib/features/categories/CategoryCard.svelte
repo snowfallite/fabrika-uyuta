@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ResponsiveImage } from '$lib/components/ui/responsive-image';
 	import { CATALOG } from '$lib/content/home';
+	import { formatPriceFrom } from '$lib/domain/price';
 	import { openFromLink } from '$lib/features/lead-form/dialog.svelte';
 	import type { CategorySummary } from '$lib/types';
 	import { cn } from '$lib/utils';
@@ -14,6 +15,8 @@
 	}
 
 	let { category, class: className, coverClass }: Props = $props();
+
+	const price = $derived(formatPriceFrom(category.price_from, category.price_unit));
 </script>
 
 <!--
@@ -51,6 +54,12 @@
 					>{category.title}</a
 				>
 			</h3>
+			<!-- The price stays in view on every width: hidden behind a hover it would sell nothing. -->
+			{#if price}
+				<span class="mt-1 block text-base font-medium text-primary lg:text-primary-foreground"
+					>{price}</span
+				>
+			{/if}
 			{#if category.short_description}
 				<p
 					class="mt-2 text-sm leading-relaxed text-muted-foreground transition-all duration-500 lg:max-h-0 lg:overflow-hidden lg:text-primary-foreground lg:opacity-0 lg:group-focus-within:max-h-32 lg:group-focus-within:opacity-100 lg:group-hover:max-h-32 lg:group-hover:opacity-100"

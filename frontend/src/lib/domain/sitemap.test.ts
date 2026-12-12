@@ -18,7 +18,9 @@ const category = (slug: CategorySlug): CategorySummary => ({
 	title: slug,
 	short_description: '',
 	cover: null,
-	updated_at: '2026-11-20T10:00:00Z'
+	updated_at: '2026-11-20T10:00:00Z',
+	price_from: null,
+	price_unit: ''
 });
 
 const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? '');

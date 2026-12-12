@@ -5,6 +5,7 @@
 	import { ResponsiveImage } from '$lib/components/ui/responsive-image';
 	import { Section } from '$lib/components/ui/section';
 	import { CATEGORY_PAGE } from '$lib/content/pages';
+	import { formatPriceFrom } from '$lib/domain/price';
 	import { splitParagraphs } from '$lib/domain/text';
 	import GalleryGrid from '$lib/features/gallery/GalleryGrid.svelte';
 	import LeadSection from '$lib/features/lead-form/LeadSection.svelte';
@@ -21,6 +22,7 @@
 
 	const paragraphs = $derived(splitParagraphs(category.description));
 	const crumbs = $derived(categoryCrumbs(category.title));
+	const price = $derived(formatPriceFrom(category.price_from, category.price_unit));
 </script>
 
 <Container class="pt-24 pb-12 md:pt-28">
@@ -36,6 +38,9 @@
 			<h1 class="text-display">
 				{category.title}
 			</h1>
+			{#if price}
+				<p class="mt-4 text-xl font-medium text-primary">{price}</p>
+			{/if}
 			{#if category.short_description}
 				<p class="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
 					{category.short_description}

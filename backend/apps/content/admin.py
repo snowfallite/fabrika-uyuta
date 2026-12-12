@@ -124,13 +124,14 @@ class GalleryItemInline(admin.TabularInline):
 class CategoryAdmin(ImageAdminMixin, admin.ModelAdmin):
     """Categories the content manager owns (tech.md, S2-16): add, edit and delete them here."""
 
-    list_display = ["title", "image_preview", "slug", "position", "is_published"]
+    list_display = ["title", "image_preview", "slug", "price_from", "position", "is_published"]
     list_display_links = ["title"]
     list_editable = ["position", "is_published"]
     readonly_fields = ["image_preview"]
     prepopulated_fields = {"slug": ("title",)}
     fieldsets = [
         (None, {"fields": ["slug", "title", "short_description", "description"]}),
+        ("Цена", {"fields": ["price_from", "price_unit"]}),
         ("Обложка", {"fields": ["image", "image_preview", "alt"]}),
         ("SEO", {"fields": ["seo_title", "seo_description"]}),
         ("Показ", {"fields": ["position", "is_published"]}),
